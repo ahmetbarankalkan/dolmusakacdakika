@@ -1,0 +1,15 @@
+{
+  "name": "ankara-dolmus-scraper",
+  "version": "2.0.0",
+  "type": "module",
+  "description": "Ankara dolmuş rota verisi scraper",
+  "scripts": {
+    "scrape": "node scrape-routes.js",
+    "import": "node import-to-db.js"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "node-fetch": "^3.3.2",
+    "puppeteer": "^25.3.0"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "ankara-dolmus-tahmin",
+  "version": "2.0.0",
+  "description": "Dolmuşa Kaç Dakika? — Ankara GPS'siz dolmuş ETA tahmini",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "db:migrate": "node prisma/run-migration.js",
+    "db:seed": "node prisma/seed.js",
+    "db:setup": "npm run db:push && npm run db:migrate && npm run db:seed",
+    "db:studio": "prisma studio"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "pg": "^8.13.3",
+    "puppeteer": "^25.3.0"
+  },
+  "devDependencies": {
+    "prisma": "^5.22.0"
+  }
+}

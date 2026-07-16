@@ -1,0 +1,74 @@
+// Prisma ORM Şema Tanımı - Production Ready
+// Ankara Dolmuş Tahmin Uygulaması
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// ROUTES — Her dolmuş hattını temsil eder
+// path_geometry ve UNIQUE constraint SQL trigger ile eklenir
+// ============================================================
+model Route {
+  id           Int       @id @default(autoincrement())
+  name         String    @db.VarChar(100)
+  direction    String    @db.VarChar(50)   // "gidis" | "donus"
+  geojson_path Json?                        // GeoJSON LineString (trigger → path_geometry)
+  description  String?   @db.Text
+  is_active    Boolean   @default(true)
+  created_at   DateTime  @default(now())
+  updated_at   DateTime  @updatedAt
+
+  schedules Schedule[]
+  stops     RouteStop[]
+
+  @@unique([name, direction])              // UNIQUE: aynı hat iki kez girilmesin
+  @@map("routes")
+}
+
+// ============================================================
+// SCHEDULES — Sefer programları
+// ============================================================
+model Schedule {
+  id                Int      @id @default(autoincrement())
+  route_id          Int
+  start_time        String   @db.VarChar(5)   // "06:00"
+  end_time          String   @db.VarChar(5)   // "23:00"
+  frequency_minutes Int?                       // Frekans bazlı (nullable)
+  exact_departures  Json?                      // ["07:15","07:45"] sabit saatli
+  day_type          String   @default("weekday") @db.VarChar(20)
+  is_active         Boolean  @default(true)
+  notes             String?  @db.Text
+  created_at        DateTime @default(now())
+  updated_at        DateTime @updatedAt
+
+  route Route @relation(fields: [route_id], references: [id], onDelete: Cascade)
+
+  @@index([route_id])
+  @@map("schedules")
+}
+
+// ============================================================
+// ROUTE_STOPS — Rota durakları
+// geom (Point,4326) trigger ile latitude/longitude'dan beslenir
+// ============================================================
+model RouteStop {
+  id         Int      @id @default(autoincrement())
+  route_id   Int
+  stop_name  String   @db.VarChar(100)
+  stop_order Int
+  latitude   Float
+  longitude  Float
+  created_at DateTime @default(now())
+
+  route Route @relation(fields: [route_id], references: [id], onDelete: Cascade)
+
+  @@index([route_id])
+  @@index([latitude, longitude])
+  @@map("route_stops")
+}

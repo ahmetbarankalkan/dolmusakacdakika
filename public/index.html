@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Ankara Dolmuş Takip</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Harita -->
+  <div id="map"></div>
+
+  <!-- Arayüz -->
+  <div id="app">
+
+    <!-- ==========================================
+         EKRAN 1: İzin İstenme Aşaması
+         ========================================== -->
+    <section id="screen-1" class="screen active opaque-screen">
+      <div class="top-section">
+        <div class="gray-oval-bg"></div>
+        <div class="pin-circle">
+          <svg width="32" height="38" viewBox="0 0 24 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 0C5.372 0 0 5.373 0 12C0 21 12 30 12 30C12 30 24 21 24 12C24 5.373 18.627 0 12 0ZM12 16.5C9.514 16.5 7.5 14.486 7.5 12C7.5 9.514 9.514 7.5 12 7.5C14.486 7.5 16.5 9.514 16.5 12C16.5 14.486 14.486 16.5 12 16.5Z" fill="#EADFDF"/>
+          </svg>
+        </div>
+        
+        <p class="instruction-text">
+          Sana en yakın dolmuş hatlarını<br>gösterebilmemiz için konumuna<br>ihtiyacımız var
+        </p>
+        
+        <div class="action-buttons pointer-auto">
+          <button id="btn-allow-location" class="btn btn-dark">İzin ver</button>
+          <button id="btn-deny-location" class="btn btn-outline">İzin verme</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         EKRAN 2: Manuel Konum Seçimi
+         ========================================== -->
+    <section id="screen-2" class="screen pointer-none">
+      <div class="top-section fade-bg pointer-none">
+        <div class="gray-oval-bg"></div>
+        <div class="pin-circle">
+          <svg width="32" height="38" viewBox="0 0 24 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 0C5.372 0 0 5.373 0 12C0 21 12 30 12 30C12 30 24 21 24 12C24 5.373 18.627 0 12 0ZM12 16.5C9.514 16.5 7.5 14.486 7.5 12C7.5 9.514 9.514 7.5 12 7.5C14.486 7.5 16.5 9.514 16.5 12C16.5 14.486 14.486 16.5 12 16.5Z" fill="#EADFDF"/>
+          </svg>
+        </div>
+        <p class="instruction-text">
+          Lütfen tek sefer kullanılacak manuel bir konum<br>seçimi yapınız
+        </p>
+      </div>
+
+      <!-- Ekran 2'de buton en altta ve haritayı kapatmaz -->
+      <div class="bottom-center-container pointer-auto">
+        <button id="btn-confirm-location" class="btn btn-dark shadow-lg">Konumu onayla</button>
+      </div>
+
+      <!-- Harita Merkez Pini (Sadece Görsel) -->
+      <div class="map-crosshair">
+        <div class="crosshair-ripple"></div>
+        <div class="crosshair-dot"></div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         EKRAN 3: 500m Kuralı (Hat Yok)
+         ========================================== -->
+    <section id="screen-3" class="screen pointer-none">
+      <div class="top-section fade-bg pointer-none">
+        <div class="gray-oval-bg"></div>
+        <div class="pin-circle">
+          <svg width="32" height="38" viewBox="0 0 24 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 0C5.372 0 0 5.373 0 12C0 21 12 30 12 30C12 30 24 21 24 12C24 5.373 18.627 0 12 0ZM12 16.5C9.514 16.5 7.5 14.486 7.5 12C7.5 9.514 9.514 7.5 12 7.5C14.486 7.5 16.5 9.514 16.5 12C16.5 14.486 14.486 16.5 12 16.5Z" fill="#EADFDF"/>
+          </svg>
+        </div>
+        <p class="instruction-text">
+          Bulunduğunuz noktadan geçen bir hat yok en yakın<br>nokta haritada belirtilmiştir.
+        </p>
+      </div>
+
+      <div class="bottom-center-container pointer-auto">
+        <button id="btn-back-screen3" class="btn btn-dark shadow-lg">Geri Dön</button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         EKRAN 4: Hat Listesi Görünümü
+         ========================================== -->
+    <section id="screen-4" class="screen pointer-none bottom-sheet">
+      <div class="bottom-sheet-bg pointer-auto">
+        <div class="sheet-header">
+          Bulunduğunuz konum üzerinde <strong id="route-count">0</strong> adet hat bulundu.
+        </div>
+        <div class="sheet-content" id="route-list">
+          <!-- JS insert cards here -->
+        </div>
+        <div class="text-center mt-4 mb-4">
+          <button id="btn-reselect-location" class="btn btn-outline-text">Konumu Değiştir</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         EKRAN 5: Hattın Detay Görünümü
+         ========================================== -->
+    <section id="screen-5" class="screen pointer-none top-sheet">
+      <div class="top-floating pointer-auto">
+        <!-- Geri dön butonu ve kartı sarmalayan container -->
+        <div class="detail-header-row">
+          <button id="btn-back-screen5" class="btn-circle glass">
+            <svg width="24" height="24" fill="none" stroke="#374151" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"></path></svg>
+          </button>
+        </div>
+        
+        <div class="route-card glass">
+          <div class="card-left-section">
+            <div class="card-col">
+              <span class="tiny-label">Hattın adı</span>
+              <span class="val-text" id="detail-route-name">...</span>
+            </div>
+            <div class="card-col">
+               <span class="tiny-label">Hattın yönü</span>
+               <span class="val-text flex-center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"></path></svg> <span id="detail-route-direction">...</span></span>
+            </div>
+          </div>
+          <div class="card-right-section">
+            <span class="tiny-label">Hattın uzunluğu</span>
+            <span class="pill-dark" id="detail-route-length">...</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div> <!-- /#app -->
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

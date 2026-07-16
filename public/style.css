@@ -1,0 +1,225 @@
+/* 
+ * Ankara Dolmuş Takip - Pixel Perfect UI 
+ */
+
+:root {
+  --color-primary: #1D4ED8; 
+  --color-dark: #2F343F; /* Koyu antrasit */
+  --color-gray-bg: #E1E2E4; /* Daha açık, mat gri */
+  --color-white: #FFFFFF;
+  --color-text-main: #111827;
+  
+  --shadow-md: 0 8px 16px rgba(0,0,0,0.08);
+  --shadow-lg: 0 12px 24px rgba(0,0,0,0.12);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body, html {
+  width: 100%; height: 100%;
+  font-family: 'Inter', sans-serif;
+  color: var(--color-text-main);
+  background-color: var(--color-white);
+  overflow: hidden;
+}
+
+#map { position: absolute; inset: 0; z-index: 1; background: #F3F4F6; }
+.leaflet-control-attribution { display: none !important; }
+.leaflet-control-zoom { border: none !important; box-shadow: var(--shadow-md) !important; margin-top: 240px !important;}
+.leaflet-bar a { color: var(--color-dark) !important; }
+
+#app { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
+
+.screen {
+  position: absolute; inset: 0;
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.3s ease;
+  pointer-events: none; 
+  display: flex; flex-direction: column;
+}
+.screen.active { opacity: 1; visibility: visible; }
+
+.pointer-none { pointer-events: none !important; }
+.pointer-auto { pointer-events: auto !important; }
+
+.opaque-screen { background-color: var(--color-white); pointer-events: auto; }
+
+/* ── Top Section (Oval, Pin, Text) ── */
+.top-section {
+  position: relative; width: 100%;
+  display: flex; flex-direction: column; align-items: center;
+  padding-bottom: 24px;
+}
+.fade-bg {
+  /* Ekran 2 ve 3'te harita üstündeki yazıyı okunur kılan arkadaki beyaz gradient */
+  background: linear-gradient(to bottom, rgba(255,255,255,1) 0%, rgba(255,255,255,1) 60%, rgba(255,255,255,0) 100%);
+  padding-bottom: 60px; /* Gradient uzantısı */
+}
+
+.gray-oval-bg {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 150vw; /* Devasa yay */
+  height: 180px; /* Yükseklik düşürüldü ki map açılsın */
+  background-color: var(--color-gray-bg);
+  border-bottom-left-radius: 50%;
+  border-bottom-right-radius: 50%;
+  z-index: 1;
+}
+
+.pin-circle {
+  width: 90px; height: 90px;
+  background-color: var(--color-dark);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+  margin-top: 135px; /* 180 - 45 = 135 (Yarısı içeride yarısı dışarıda) */
+  z-index: 2;
+}
+
+.instruction-text {
+  text-align: center; font-size: 15px; font-weight: 500;
+  line-height: 1.5; color: var(--color-text-main);
+  padding: 0 20px;
+  position: relative;
+  z-index: 3;
+  margin-top: 32px;
+}
+.mb-4 { margin-bottom: 24px; }
+.mt-4 { margin-top: 24px; }
+.text-center { text-align: center; }
+
+/* ── Buttons ── */
+.action-buttons { 
+  display: flex; gap: 16px; justify-content: center; 
+  margin-top: 48px; position: relative; z-index: 3;
+}
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 16px 36px; font-size: 15px; font-weight: 500;
+  cursor: pointer; border: none; transition: all 0.2s ease;
+  border-radius: 20px; /* Pill */
+  font-family: 'Inter', sans-serif;
+}
+.btn-dark { background-color: var(--color-dark); color: var(--color-white); }
+.btn-dark:active { transform: scale(0.97); }
+.btn-outline { background-color: transparent; color: var(--color-dark); border: 1.5px solid var(--color-dark); }
+.btn-outline:active { background-color: rgba(0,0,0,0.05); }
+
+.btn-outline-text {
+  background: none; border: none; font-size: 16px; font-weight: 600;
+  color: #4B5563; text-decoration: underline; cursor: pointer;
+}
+
+/* Sabit Alt Buton (Ekran 2 Konumu Onayla & Ekran 3 Geri Dön) */
+.bottom-center-container {
+  position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+  z-index: 20; width: 100%; display: flex; justify-content: center;
+}
+.shadow-lg { box-shadow: var(--shadow-lg); }
+
+/* ── Crosshair (Screen 2) ── */
+.map-crosshair {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 120px; height: 120px;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none; z-index: 10;
+}
+.crosshair-ripple {
+  position: absolute; width: 100px; height: 100px;
+  background: rgba(47, 52, 63, 0.15); border-radius: 50%;
+  border: 1px solid rgba(47, 52, 63, 0.2);
+}
+.crosshair-dot {
+  width: 14px; height: 14px; background-color: var(--color-dark);
+  border-radius: 50%; box-shadow: 0 0 0 3px rgba(255,255,255,0.9);
+  position: relative; z-index: 2;
+}
+
+/* ── Screen 4: Bottom Sheet & Cards ── */
+.bottom-sheet { justify-content: flex-end; }
+.bottom-sheet-bg {
+  background: var(--color-white);
+  padding: 32px 20px 0 20px; border-radius: 32px 32px 0 0;
+  max-height: 85vh; display: flex; flex-direction: column;
+  box-shadow: 0 -10px 30px rgba(0,0,0,0.05);
+  transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.screen.active .bottom-sheet-bg { transform: translateY(0); }
+
+.sheet-header { font-size: 16px; color: var(--color-text-main); text-align: center; margin-bottom: 24px; }
+.sheet-header strong { font-size: 20px; font-weight: 800; }
+
+.sheet-content { overflow-y: auto; flex: 1; padding-bottom: 20px; display: flex; flex-direction: column; gap: 16px; -ms-overflow-style: none; scrollbar-width: none; }
+.sheet-content::-webkit-scrollbar { display: none; }
+
+/* ── Cards (Tasarımdaki gibi: Gri Kutu, İçinde Beyaz Kapsül) ── */
+.route-card {
+  display: flex; justify-content: space-between; align-items: center;
+  background: var(--color-gray-bg);
+  border-radius: 28px;
+  padding: 16px 20px; gap: 12px;
+  cursor: pointer; transition: transform 0.2s; pointer-events: auto;
+}
+.route-card:active { transform: scale(0.98); }
+
+/* Left Part: Name and Direction */
+.card-left-section {
+  display: flex; gap: 20px; flex: 1; min-width: 0; align-items: flex-start;
+}
+.card-col { 
+  display: flex; flex-direction: column; gap: 6px; 
+  flex: 1; min-width: 0; 
+}
+.flex-center { display: flex; align-items: center; gap: 4px; }
+
+/* Right Part: ETA / Length Pill inside White Box */
+.card-right-section {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  background: var(--color-white); 
+  padding: 16px 20px;
+  border-radius: 24px;
+  flex-shrink: 0; /* Küçülmesini engeller */
+}
+
+.tiny-label { font-size: 10px; font-weight: 700; color: #111827; white-space: nowrap; }
+.val-text { 
+  font-size: 15px; font-weight: 500; color: var(--color-text-main); 
+  word-wrap: break-word; overflow-wrap: break-word; line-height: 1.2;
+}
+
+.pill-dark {
+  background-color: var(--color-dark); color: var(--color-white);
+  font-size: 18px; font-weight: 800; padding: 10px 18px;
+  border-radius: 9999px; display: inline-block; white-space: nowrap;
+}
+
+/* ── Screen 5: Top floating UI ── */
+.top-sheet { justify-content: flex-start; padding: 24px; padding-top: 50px; }
+.top-floating { display: flex; flex-direction: column; gap: 16px; width: 100%; }
+
+.detail-header-row { display: flex; }
+.btn-circle {
+  width: 44px; height: 44px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  border: none; cursor: pointer; pointer-events: auto; transition: transform 0.2s;
+  background: var(--color-white); box-shadow: var(--shadow-md);
+}
+.btn-circle:active { transform: scale(0.9); }
+.glass { 
+  background: rgba(225, 226, 228, 0.95); backdrop-filter: blur(8px); 
+  box-shadow: var(--shadow-md); 
+}
+
+/* ── Leaflet Customs ── */
+.distance-bubble {
+  background: var(--color-gray-bg);
+  border-radius: 12px; padding: 6px 14px; font-weight: 700; font-size: 15px;
+  color: var(--color-text-main); box-shadow: var(--shadow-md);
+  white-space: nowrap; font-family: 'Inter', sans-serif;
+  margin-top: -12px; margin-left: -20px;
+}
+.dot-marker {
+  width: 22px; height: 22px; background-color: #1D4ED8;
+  border: 4px solid white; border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+}
